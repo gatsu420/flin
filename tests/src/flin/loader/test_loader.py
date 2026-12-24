@@ -48,7 +48,7 @@ class TestLoaderImpl(unittest.TestCase):
                 name="no kwargs",
                 kwargs={},
                 expected_config_attr={
-                    "write_disposition": bigquery.WriteDisposition.WRITE_EMPTY,
+                    "write_disposition": bigquery.WriteDisposition.WRITE_TRUNCATE,
                 }
             ),
             Case(
@@ -66,7 +66,7 @@ class TestLoaderImpl(unittest.TestCase):
                     "source_format": bigquery.SourceFormat.CSV,
                 },
                 expected_config_attr={
-                    "write_disposition": bigquery.WriteDisposition.WRITE_EMPTY,
+                    "write_disposition": bigquery.WriteDisposition.WRITE_TRUNCATE,
                     "source_format": bigquery.SourceFormat.CSV
                 }
             )

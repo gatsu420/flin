@@ -14,7 +14,7 @@ class Loader:
 
     def load_file(self,  path: Path) -> str:
         if not self.verify_extension(path):
-            return "extension {} is not supported".format(path.suffix.lower())
+            return f"extension {path.suffix.lower()} is not supported"
 
         match path.suffix.lower():
             case ".csv":
@@ -29,14 +29,14 @@ class Loader:
         try:
             job.result()
         except Exception as e:
-            return "unable to load file: {}".format(e)
+            raise LoaderError("unable to load file") from e
 
         table = self.client.get_table(table=self.table_id)
         return f"table {table.table_id} has been uploaded to bigquery with {table.num_rows} rows"
 
     def set_job_config(self, **kwargs) -> bigquery.LoadJobConfig:
         config = bigquery.LoadJobConfig(
-            write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE_DATA,
+            write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE,
         )
         for k, v in kwargs.items():
             setattr(config, k, v)
@@ -50,9 +50,25 @@ class Loader:
         config = self.set_job_config(
             source_format=bigquery.SourceFormat.CSV,
             skip_leading_rows=1,
-            autodetect=True,
+            # autodetect=autodetect,
             allow_quoted_newlines=True,
         )
+
+        if path.stem == "crm_leads":
+            columns = [
+                "lead_id", "created_at", "full_name", "phone",
+                "email",                "country", "source_channel", "employer_name",
+                "stated_income",                "lead_status"
+            ]
+            schema = []
+            for c in columns:
+                schema.append(bigquery.SchemaField(
+                    c, bigquery.StandardSqlTypeNames.STRING))
+            config.schema = schema
+            config.autodetect = False
+        else:
+            config.autodetect = True
+
         with open(path, "rb") as f:
             return self.client.load_table_from_file(
                 file_obj=f, destination=self.table_id, job_config=config
@@ -74,12 +90,12 @@ class Loader:
     def load_json(
         self,
         path: Path,
-    ) -> str | bigquery.job.LoadJob:
+    ) -> bigquery.job.LoadJob:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
 
         if not isinstance(data, list):
-            return "object in file is not list"
+            raise LoaderError("object in file is not list")
 
         config = self.set_job_config(
             autodetect=True,

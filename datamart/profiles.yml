@@ -1,0 +1,11 @@
+datamart:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      threads: 16
+      database: rumah-aya
+      schema: flin
+      method: oauth
+      location: asia-southeast2
+      dataproc_batch: null

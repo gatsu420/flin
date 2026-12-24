@@ -31,24 +31,28 @@ def main():
     args = parser.parse_args()
     client = bigquery.Client(location="asia-southeast2")
 
-    try:
-        match args.command:
-            case "upload":
-                loader = Loader(client=client, table_id=args.table_id)
+    match args.command:
+        case "upload":
+            loader = Loader(client=client, table_id=args.table_id)
+            try:
                 print(loader.load_file(path=Path(args.file)))
 
-            case "upload-multi":
-                for p in Path(args.dir).rglob("*"):
-                    if not p.is_file():
-                        continue
+            except Exception:
+                log.exception("unable to upload single file")
 
-                    print(p)
-                    loader = Loader(
-                        client=client, table_id="rumah-aya.flin.{}".format(p.stem))
+        case "upload-multi":
+            for p in Path(args.dir).rglob("*"):
+                if not p.is_file():
+                    continue
+
+                print(p)
+                loader = Loader(
+                    client=client, table_id="rumah-aya.flin.{}".format(p.stem))
+                try:
                     print(loader.load_file(path=p))
 
-    except Exception:
-        log.exception("unable to upload file as table")
+                except Exception:
+                    log.exception("unable to upload multiple files")
 
 
 if __name__ == "__main__":
