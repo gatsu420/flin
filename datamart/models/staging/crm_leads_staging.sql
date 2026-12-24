@@ -22,11 +22,34 @@ select
             safe_cast(created_at as timestamp),
             safe.parse_timestamp('%d/%m/%Y %H:%M', created_at)
     ) end created_at,
-    phone,
-    email,
-    country,
+    case
+        when country in ('ID', 'IDN', 'INA', 'Indonesia')
+            then regexp_replace(
+                replace(replace(phone, ' ', ''), '-', ''),
+                r'^(\+?62|0)', '+62'
+            )
+        when country in ('PH', 'PHL', 'Philippines')
+            then regexp_replace(
+                replace(replace(phone, ' ', ''), '-', ''),
+                r'^(\+?63|0)', '+63'
+            )
+    else phone end phone,
+    regexp_replace(lower(email), r'\+[^@]*@', '@') email,
+    case
+        when country in ('ID', 'IDN', 'INA', 'Indonesia') then 'ID'
+        when country in ('PH', 'PHL', 'Philippines') then 'PH'
+    else country end country,
     source_channel,
     employer_name,
-    stated_income,
+    case
+        when stated_income like '% jt'
+            then cast(round(cast(replace(replace(stated_income, ' jt', ''), ',', '.') as float64)*1000000, 0) as string)
+        when stated_income like 'Rp %'
+            then replace(replace(stated_income, 'Rp ', ''), '.', '')
+        when stated_income like '%k'
+            then cast(cast(replace(stated_income, 'k', '') as int)*1000 as string)
+        when stated_income like 'PHP %'
+            then replace(replace(stated_income, 'PHP ', ''), ',', '')
+    else stated_income end stated_income,
     lead_status,
 from {{ source("flin", "crm_leads") }}
