@@ -4,12 +4,19 @@ from pathlib import Path
 from google.cloud import bigquery
 
 
-class LoaderImpl:
+class Loader:
     def __init__(self, client: bigquery.Client, table_id: str):
         self.client = client
         self.table_id = table_id
 
-    def load_file(self, client: bigquery.Client, path: Path, table_id: str) -> str:
+    def verify_extension(self, path: Path) -> bool:
+        return path.suffix.lower() in (".csv", ".jsonl", ".json", ".txt")
+
+    def load_file(self,  path: Path) -> str:
+        if not self.verify_extension(path):
+            raise LoaderError(
+                f"extension is not supported: {path.suffix.lower()}")
+
         match path.suffix.lower():
             case ".csv":
                 job = self.load_csv(path)
@@ -17,14 +24,15 @@ class LoaderImpl:
                 job = self.load_jsonl(path)
             case ".json":
                 job = self.load_json(path)
-            case ".txt":
-                job = self.load_txt(path)
             case _:
-                raise SystemExit(
-                    f"unsupported file type: {path.suffix.lower()}")
+                job = self.load_txt(path)
 
-        job.result()
-        table = client.get_table(table=table_id)
+        try:
+            job.result()
+        except Exception as e:
+            raise LoaderError("unable to load file") from e
+
+        table = self.client.get_table(table=self.table_id)
         return f"table {table.table_id} has been uploaded to bigquery with {table.num_rows} rows"
 
     def set_job_config(self, **kwargs) -> bigquery.LoadJobConfig:
@@ -72,7 +80,7 @@ class LoaderImpl:
             data = json.load(f)
 
         if not isinstance(data, list):
-            raise TypeError("malformed JSON file")
+            raise LoaderError("malformed JSON file")
 
         config = self.set_job_config(
             autodetect=True,
@@ -103,3 +111,7 @@ class LoaderImpl:
         return self.client.load_table_from_json(
             json_rows=rows, destination=self.table_id, job_config=config
         )
+
+
+class LoaderError(Exception):
+    pass
