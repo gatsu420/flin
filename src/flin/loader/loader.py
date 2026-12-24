@@ -14,8 +14,7 @@ class Loader:
 
     def load_file(self,  path: Path) -> str:
         if not self.verify_extension(path):
-            raise LoaderError(
-                f"extension is not supported: {path.suffix.lower()}")
+            return "extension {} is not supported".format(path.suffix.lower())
 
         match path.suffix.lower():
             case ".csv":
@@ -30,14 +29,14 @@ class Loader:
         try:
             job.result()
         except Exception as e:
-            raise LoaderError("unable to load file") from e
+            return "unable to load file: {}".format(e)
 
         table = self.client.get_table(table=self.table_id)
         return f"table {table.table_id} has been uploaded to bigquery with {table.num_rows} rows"
 
     def set_job_config(self, **kwargs) -> bigquery.LoadJobConfig:
         config = bigquery.LoadJobConfig(
-            write_disposition=bigquery.WriteDisposition.WRITE_EMPTY,
+            write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE_DATA,
         )
         for k, v in kwargs.items():
             setattr(config, k, v)
@@ -75,18 +74,18 @@ class Loader:
     def load_json(
         self,
         path: Path,
-    ) -> bigquery.job.LoadJob:
+    ) -> str | bigquery.job.LoadJob:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
 
         if not isinstance(data, list):
-            raise LoaderError("malformed JSON file")
+            return "object in file is not list"
 
         config = self.set_job_config(
             autodetect=True,
         )
         return self.client.load_table_from_json(
-            json_rows=[data], destination=self.table_id, job_config=config
+            json_rows=data, destination=self.table_id, job_config=config
         )
 
     def load_txt(
