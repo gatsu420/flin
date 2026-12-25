@@ -46,9 +46,13 @@ order by 1, 2, 3
 
 4. created_at in crm_leads doesnt have consistent timestamp format
 5. phone in crm_leads doesnt have consistent format (debatable)
+   outlier in phone length (10 and 12 characters) and they are test
+   btw test accounts, beside phone length, email like %test%
+   email also have some +asd123 addition that can be used for fraud
+   just check model for crm_leads_staging for further detail
 6. stated_income in crm_leads doesnt have consistent format (debatable)
 
-7. payment_id in payments table not unique
+7. payment_id in payments table not unique, dedup pakai ingested_at most recent
 
 ```
 select
@@ -59,8 +63,12 @@ group by 1
 order by 2 desc
 ```
 
-8. ingested_at in payments doesnt have timestamp
+8. ingested_at in payments doesnt have timestamp (server time is which UTC?)
 9. monthly_rate in loans table doesnt have same unit (0.0185 in ID vs 21 in PH)
+   bigquery silently convert 21 to 0.021 because first rows in raw table is float, so 21 will
+   conform to float
+   this better need explicit schema, if 21 come first?
+   and just add test (pct <= 1) to make sure
 10. first due date in loans doesnt always come in the same date (debatable)
 
 ```

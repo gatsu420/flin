@@ -57,17 +57,26 @@ class Loader:
         if path.stem == "crm_leads":
             columns = [
                 "lead_id", "created_at", "full_name", "phone",
-                "email",                "country", "source_channel", "employer_name",
-                "stated_income",                "lead_status"
+                "email", "country", "source_channel", "employer_name",
+                "stated_income", "lead_status"
             ]
+        elif path.stem == "lender_master":
+            columns = [
+                "lender_id", "canonical_name", "facility_type",
+                "known_aliases", "afpi_platform_name"
+            ]
+        else:
+            columns = None
+
+        if columns is None:
+            config.autodetect = True
+        else:
+            config.autodetect = False
             schema = []
             for c in columns:
                 schema.append(bigquery.SchemaField(
                     c, bigquery.StandardSqlTypeNames.STRING))
             config.schema = schema
-            config.autodetect = False
-        else:
-            config.autodetect = True
 
         with open(path, "rb") as f:
             return self.client.load_table_from_file(
