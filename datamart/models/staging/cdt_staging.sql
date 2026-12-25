@@ -6,6 +6,6 @@
 }}
 
 select
-    concat("CDT_", _TABLE_SUFFIX) table_name,
+    concat("CDT_", _TABLE_SUFFIX) table_id,
     *
 from {{ source("flin", "CDT_*") }}
