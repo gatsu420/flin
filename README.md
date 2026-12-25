@@ -116,3 +116,7 @@ and date(p.loan_date) > date(c.pulled_at)
 order by 1
 
 ```
+
+13. exisitng obligatiosn in table applicatiosn compared to
+
+- outstanding in afpi_p2p and cic ph
