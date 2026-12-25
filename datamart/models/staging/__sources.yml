@@ -29,3 +29,11 @@ sources:
     tables:
       - name: applications
       - name: crm_leads
+      - name: debt_reco_cases
+      - name: payments
+      - name: loans
+      - name: afpi_p2p
+      - name: cic_ph
+      - name: clik_responses
+      - name: lender_master
+      - name: CDT_*
