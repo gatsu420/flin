@@ -7,6 +7,7 @@
 
 select
   distinct l.id loan_id,
+  l.country,
   m installment_number,
   l.installment,
   date_add(l.first_due_date, interval m-1 month) due_date,
