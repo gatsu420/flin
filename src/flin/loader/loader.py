@@ -121,7 +121,8 @@ class Loader:
         with open(path, encoding="utf-8") as f:
             lines = f.readlines()
             for i in range(len(lines)):
-                rows.append({"line_number": i, "text": lines[i].rstrip("\n")})
+                rows.append(
+                    {"line_number": i+1, "text": lines[i].rstrip("\n")})
 
         config = self.set_job_config(
             schema=[
