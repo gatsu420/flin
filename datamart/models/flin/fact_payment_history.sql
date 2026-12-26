@@ -40,11 +40,13 @@ with schedule as (
 , payment as (
   select
     p1.loan_id,
+    p1.currency,
     p1.paid_at,
     p1.total_amount,
   from {{ ref('fact_payment') }} p1
   left join {{ ref('fact_payment') }} p2 on
     p1.id = p2.reversal_of
+    and p2.status = 'REVERSAL'
   where p2.id is null
   and p1.status = 'SUCCESS'
 )
@@ -55,6 +57,67 @@ with schedule as (
     sum(total_amount) total_amount
   from payment
   group by 1
+)
+
+, payment_breakdown as (
+  select
+    p.loan_id,
+    p.settled_at_local_date,
+    total_amount,
+    sum(p.total_amount) over(
+      partition by p.loan_id
+      order by p.settled_at_local_date
+      rows between unbounded preceding and current row
+    ) cumulative_amount,
+  from (
+    select
+      loan_id,
+      date(if(currency = 'IDR',
+        datetime(paid_at, 'Asia/Jakarta'),
+        datetime(paid_at, 'Asia/Manila')
+      )) settled_at_local_date,
+      sum(total_amount) total_amount
+    from payment
+    group by 1, 2
+  ) p
+)
+
+, settled_payment_breakdown as (
+  select
+    p.loan_id,
+    p.settled_at_local_date,
+    div(p.cumulative_amount, isz.installment) settled_installment_number,
+    max(div(p.cumulative_amount, isz.installment)) over(
+      partition by p.loan_id
+    ) max_settled_installment_number
+  from payment_breakdown p
+  left join installment_size isz on
+    p.loan_id = isz.loan_id
+)
+
+, numbered_payment_breakdown as (
+  select
+    m.*,
+    m_numbered,
+  from (
+    select
+      distinct loan_id,
+      max_settled_installment_number,
+    from settled_payment_breakdown
+  ) m
+  cross join unnest(generate_array(1, m.max_settled_installment_number)) m_numbered
+)
+
+, dated_payment_breakdown as (
+  select
+    np.loan_id,
+    np.m_numbered,
+    min(pb.settled_at_local_date) settled_at_local_date
+  from numbered_payment_breakdown np
+  left join settled_payment_breakdown pb on
+    np.loan_id = pb.loan_id
+    and np.m_numbered <= pb.settled_installment_number
+  group by 1, 2
 )
 
 , breakdown as (
@@ -107,10 +170,11 @@ with schedule as (
   )
 )
 
-, dpd_summary as (
+, loan_settlement as (
   select
     loan_id,
-    max(installment_dpd_status) dpd_status,
+    max(installment_dpd_status) loan_dpd_status,
+    string_agg(settlement_status) agg_settlement_status
   from history
   group by 1
 )
@@ -118,10 +182,19 @@ with schedule as (
 , overall_history as (
   select
     h.*,
-    d.dpd_status loan_dpd_status
+    d.loan_dpd_status,
+    d.agg_settlement_status like '%partially paid%'
+      or d.agg_settlement_status like '%open%' is_active_loan,
+    dp.settled_at_local_date,
+    dp.settled_at_local_date <= h.due_date is_settled_on_time,
   from history h
-  left join dpd_summary d on
+  left join loan_settlement d on
     h.loan_id = d.loan_id
+  left join dated_payment_breakdown dp on
+    h.loan_id = dp.loan_id
+    and h.installment_number = dp.m_numbered
 )
 
 select * from overall_history
+
+
