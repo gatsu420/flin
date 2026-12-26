@@ -6,5 +6,7 @@
 }}
 
 select
-    *
-from {{ source("flin", "lender_master") }}
+    l.* except(known_aliases),
+    alias
+from {{ source("flin", "lender_master") }} l
+cross join unnest(split(l.known_aliases, '|')) alias
