@@ -1,7 +1,13 @@
 {{
     config(
         alias="fact_payment",
-        materialized="table"
+        materialized="table",
+        partition_by={
+          "field": "paid_at",
+          "data_type": "timestamp",
+          "granularity": "day"
+        },
+        cluster_by=["id", "loan_id"],
     )
 }}
 

@@ -1,17 +1,18 @@
 {{
     config(
         alias="dim_customer",
-        materialized="table"
+        materialized="table",
+        cluster_by=["lead_id", "phone"],
     )
 }}
 
 select
+  lead_id,
   full_name,
   phone,
   email,
   country,
   employer_name,
-  lead_id,
   stated_income total_income,
   source_channel lead_channel,
   lead_status,

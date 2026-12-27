@@ -1,7 +1,8 @@
 {{
     config(
         alias="fact_bureau_tradeline",
-        materialized="table"
+        materialized="table",
+        cluster_by=["app_id"],
     )
 }}
 

@@ -1,0 +1,163 @@
+{
+    [
+        {
+            "case_id": "R1",
+            "approved_loans": [
+                {
+                    "loan_ref": "L1",
+                    "takeover": "6461000"
+                },
+                {
+                    "loan_ref": "L2",
+                    "takeover": "19576000"
+                },
+                {
+                    "loan_ref": "L5",
+                    "takeover": "10793000"
+                },
+                {
+                    "loan_ref": "L6",
+                    "takeover": "4577040"
+                }
+            ],
+            "new_principal": "42649251",
+            "tenors": [
+                {
+                    "tenor": "36",
+                    "installment": "1549000"
+                },
+                {
+                    "tenor": "42",
+                    "installment": "1380000"
+                },
+                {
+                    "tenor": "48",
+                    "installment": "1253000"
+                }
+            ],
+            "foir": [
+                {
+                    "tenor": "36",
+                    "before": "0.6",
+                    "after": "0.1"
+                },
+                {
+                    "tenor": "42",
+                    "before": "0.6",
+                    "after": "0.1"
+                },
+                {
+                    "tenor": "48",
+                    "before": "0.6",
+                    "after": "0.1"
+                }
+            ]
+        },
+        {
+            "case_id": "R2",
+            "approved_loans": [
+                {
+                    "loan_ref": "L1",
+                    "takeover": "5736000"
+                },
+                {
+                    "loan_ref": "L2",
+                    "takeover": "7701000"
+                },
+                {
+                    "loan_ref": "L3",
+                    "takeover": "2904000"
+                },
+                {
+                    "loan_ref": "L4",
+                    "takeover": "25585000"
+                },
+                {
+                    "loan_ref": "L5",
+                    "takeover": "17576000"
+                },
+                {
+                    "loan_ref": "L6",
+                    "takeover": "27902100"
+                }
+            ],
+            "new_principal": "90026223",
+            "tenors": [
+                {
+                    "tenor": "36",
+                    "installment": "3221000"
+                },
+                {
+                    "tenor": "42",
+                    "installment": "2864000"
+                },
+                {
+                    "tenor": "48",
+                    "installment": "2596000"
+                }
+            ],
+            "foir": [
+                {
+                    "tenor": "36",
+                    "before": "1.2",
+                    "after": "0.4"
+                },
+                {
+                    "tenor": "42",
+                    "before": "1.2",
+                    "after": "0.4"
+                },
+                {
+                    "tenor": "48",
+                    "before": "1.2",
+                    "after": "0.4"
+                }
+            ]
+        },
+        {
+            "case_id": "R3",
+            "approved_loans": [
+                {
+                    "loan_ref": "L1",
+                    "takeover": "9600"
+                },
+                {
+                    "loan_ref": "L2",
+                    "takeover": "85871"
+                },
+                {
+                    "loan_ref": "L3",
+                    "takeover": "62220"
+                },
+                {
+                    "loan_ref": "L4",
+                    "takeover": "76146"
+                }
+            ],
+            "new_principal": "240852",
+            "tenors": [
+                {
+                    "tenor": "24",
+                    "installment": "12320"
+                },
+                {
+                    "tenor": "36",
+                    "installment": "8980"
+                }
+            ],
+            "foir": [
+                {
+                    "tenor": "24",
+                    "before": "0.5",
+                    "after": "0.3"
+                },
+                {
+                    "tenor": "36",
+                    "before": "0.5",
+                    "after": "0.2"
+                }
+            ]
+
+        }
+    ]
+}

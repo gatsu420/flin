@@ -1,7 +1,13 @@
 {{
     config(
         alias="fact_application",
-        materialized="table"
+        materialized="table",
+        partition_by={
+          "field": "created_at",
+          "data_type": "timestamp",
+          "granularity": "day"
+        },
+        cluster_by=["id", "lead_id"],
     )
 }}
 

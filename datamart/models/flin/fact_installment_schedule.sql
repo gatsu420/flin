@@ -1,7 +1,13 @@
 {{
     config(
         alias="fact_installment_schedule",
-        materialized="table"
+        materialized="table",
+        partition_by={
+          "field": "due_date",
+          "data_type": "date",
+          "granularity": "day"
+        },
+        cluster_by=["loan_id", "installment_number"],
     )
 }}
 
